@@ -12,15 +12,15 @@ targets:
   NativeKeys:
     type: application
     platform: iOS
-    sources: [App]
+    sources: [App, Shared/KeyboardLayout.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nativekeys.ios
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: NativeKeys
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        MARKETING_VERSION: "0.1"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.2"
+        CURRENT_PROJECT_VERSION: "2"
     dependencies:
       - target: NativeKeysKeyboard
         embed: true
@@ -35,12 +35,13 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nativekeys.ios.keyboard
+        PRODUCT_MODULE_NAME: NativeKeysKeyboard
         INFOPLIST_FILE: Keyboard/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
-        MARKETING_VERSION: "0.1"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.2"
+        CURRENT_PROJECT_VERSION: "2"
 schemes:
   NativeKeys:
     build:

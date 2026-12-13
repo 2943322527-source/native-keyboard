@@ -1,4 +1,4 @@
-# NativeKeys 0.1 — 原生风格输入法实验工程
+# NativeKeys 0.2 — 原生风格输入法实验工程
 
 目标：iPhone 14 Pro Max，iOS 27，SideStore 独立安装（不是 LiveContainer 客体）。
 
@@ -12,7 +12,7 @@
 ## 编译
 1. 新建独立 GitHub 仓库（不要覆盖 Motion120）。解压并上传 App、Keyboard、Shared、Scripts、Tests、project.yml 以及隐藏目录 .github/workflows/build.yml。
 2. Actions → Build NativeKeys unsigned IPA → Run workflow。使用已验证过的 macos-26-intel runner。构建会下载词库并运行 Swift 测试，检查 IPA 内键盘扩展和词库。
-3. 下载 Actions artifact 并解压 NativeKeys-v0.1-unsigned.ipa。用 SideStore 独立安装，保留所有扩展；不要作为 LiveContainer 的普通应用导入。主 App 和扩展需要相应 App ID；续签与名额受账户限制。
+3. 下载 Actions artifact 并解压 NativeKeys-v0.2-unsigned.ipa。用 SideStore 独立安装，保留所有扩展；不要作为 LiveContainer 的普通应用导入。主 App 和扩展需要相应 App ID；续签与名额受账户限制。
 4. 设置 → 通用 → 键盘 → 键盘 → 添加新键盘 → NativeKeys（无需完全访问）。密码等系统限制输入框仍使用系统键盘；一些 App 可禁止第三方键盘。
 
 ## 验收
@@ -20,3 +20,11 @@
 
 ## 验证边界
 本地 Linux Swift 对引擎小样本执行了断言测试，Swift 源码通过语法解析；未运行 Xcode、未签名、未验证 SideStore 注册及真实 UI，当前环境无法联网获取完整词库，实际词库测试在 Actions 中运行。本工程为首版可编译候选，不是已验证 IPA。
+
+## V0.2 更新与安装排查（优先阅读）
+- 新版按两张1290像素参考图的按键横向位置、行距、高度、颜色重做，空格无字，不绘制底部栏。无拼音时保留参考图的空候选栏，不显示展开箭头。若系统要求切换入口，在候选栏放置地球键，不挤压底排。系统保留的底栏无法保证移除。
+- 主程序新增明暗预览与安装包检查。检查扩展、可执行文件、词库和 Bundle ID 前缀；不代表签名或注册成功。词库引擎保持旧版。
+- 构建输出 NativeKeys-v0.2-unsigned.ipa 及 NativeKeys-package-check.txt。CI 校验 ZIP 内部扩展、主从 ID、主类、版本、词库和可执行文件。
+- 使用 SideStore My Apps 的 + 安装，不能导入 LiveContainer。遇到 App Contains Extensions，保留 NativeKeysKeyboard，优先选择为扩展注册独立 App ID（若界面提供）。不要选 Remove App Extensions。旧版本可先卸载再装（会清空该测试 App 数据），安装后打开 App 看检查结果，再查设置中的第三方键盘。没有注册成功时不要反复消耗 App ID，先反馈诊断、安装时所选扩展选项及是否在桌面有独立图标。
+- 如扩展存在但仍不显示，可能是 SideStore 签名/配置文件或 iOS 注册兼容性；仅修改源代码不能保证修复。不要删除 LiveContainer 或 SideStore 本身。
+- 本地仅测试引擎、布局数学和 Swift 语法，不具备 iOS SDK，尚未实测 Xcode、签名、注册、UI。
