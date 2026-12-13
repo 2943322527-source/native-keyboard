@@ -1,0 +1,56 @@
+name: Build NativeKeys unsigned IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare offline dictionary
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/rime/rime-pinyin-simp.git /tmp/pinyin-simp
+          git -C /tmp/pinyin-simp rev-parse HEAD | tee Keyboard/Resources/DictionaryRevision.txt
+          python3 Scripts/prepare_dictionary.py /tmp/pinyin-simp/pinyin_simp.dict.yaml Keyboard/Resources/Pinyin.tsv
+          cp /tmp/pinyin-simp/LICENSE Keyboard/Resources/DictionaryLicense.txt
+          cp /tmp/pinyin-simp/pinyin_simp.dict.yaml /tmp/pinyin-original.yaml
+          if [ -f /tmp/pinyin-simp/NOTICE ]; then cp /tmp/pinyin-simp/NOTICE Keyboard/Resources/DictionaryNotice.txt; fi
+      - name: Test engine
+        run: |
+          swiftc Shared/PinyinEngine.swift Tests/EngineTests.swift -o /tmp/engine-test
+          /tmp/engine-test Keyboard/Resources/Pinyin.tsv
+      - name: Prepare Xcode project
+        run: |
+          xcodebuild -version
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+      - name: Build for iPhone
+        run: |
+          set -o pipefail
+          xcodebuild -project NativeKeys.xcodeproj -scheme NativeKeys -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
+      - name: Package
+        run: |
+          set -euo pipefail
+          APP=build/Build/Products/Release-iphoneos/NativeKeys.app
+          EXT="$APP/PlugIns/NativeKeysKeyboard.appex"
+          test -f "$APP/NativeKeys"
+          test -f "$EXT/NativeKeysKeyboard"
+          test -f "$EXT/Pinyin.tsv"
+          test -f "$EXT/DictionaryLicense.txt"
+          /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$EXT/Info.plist" | grep -x com.apple.keyboard-service
+          mkdir -p package/Payload
+          ditto "$APP" package/Payload/NativeKeys.app
+          cd package
+          /usr/bin/zip -qry ../NativeKeys-v0.1-unsigned.ipa Payload
+          cd ..
+          unzip -t NativeKeys-v0.1-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NativeKeys-v0.1-unsigned
+          path: NativeKeys-v0.1-unsigned.ipa
+          if-no-files-found: error
