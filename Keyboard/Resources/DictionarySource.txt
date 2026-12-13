@@ -1,0 +1,1 @@
+Rime pinyin_simp, https://github.com/rime/rime-pinyin-simp, Apache License 2.0. Derived upstream from Android Pinyin IME. Converted at build time to TSV by Scripts/prepare_dictionary.py; original license and revision included in IPA. This is a dictionary, not the librime engine or Apple dictionary.
