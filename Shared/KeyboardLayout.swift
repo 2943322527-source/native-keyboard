@@ -25,6 +25,15 @@ struct KeyboardLayout {
             positions = [(20,146)] + letters + [(1124,147)]
         default: positions = [(20,140),(178,141),(337,616),(971,300)]
         }
-        return positions.map { CGRect(x: $0.0 / 1290 * width, y: 0, width: $0.1 / 1290 * width, height: height) }
+        let factor: CGFloat = width / CGFloat(1290)
+        var result: [CGRect] = []
+        result.reserveCapacity(positions.count)
+        for position in positions {
+            let x: CGFloat = position.0 * factor
+            let keyWidth: CGFloat = position.1 * factor
+            let rect = CGRect(x: x, y: CGFloat.zero, width: keyWidth, height: height)
+            result.append(rect)
+        }
+        return result
     }
 }
