@@ -22,7 +22,7 @@ jobs:
           if [ -f /tmp/pinyin-simp/NOTICE ]; then cp /tmp/pinyin-simp/NOTICE Keyboard/Resources/DictionaryNotice.txt; fi
       - name: Test engine
         run: |
-          swiftc Shared/PinyinEngine.swift Tests/EngineTests.swift -o /tmp/engine-test
+          swiftc Shared/PinyinEngine.swift Shared/KeyboardLayout.swift Tests/EngineTests.swift -o /tmp/engine-test
           /tmp/engine-test Keyboard/Resources/Pinyin.tsv
       - name: Prepare Xcode project
         run: |
@@ -46,11 +46,14 @@ jobs:
           mkdir -p package/Payload
           ditto "$APP" package/Payload/NativeKeys.app
           cd package
-          /usr/bin/zip -qry ../NativeKeys-v0.1-unsigned.ipa Payload
+          /usr/bin/zip -qry ../NativeKeys-v0.2-unsigned.ipa Payload
           cd ..
-          unzip -t NativeKeys-v0.1-unsigned.ipa
+          unzip -t NativeKeys-v0.2-unsigned.ipa
+          python3 Scripts/check_ipa.py NativeKeys-v0.2-unsigned.ipa | tee NativeKeys-package-check.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: NativeKeys-v0.1-unsigned
-          path: NativeKeys-v0.1-unsigned.ipa
+          name: NativeKeys-v0.2-unsigned
+          path: |
+            NativeKeys-v0.2-unsigned.ipa
+            NativeKeys-package-check.txt
           if-no-files-found: error
